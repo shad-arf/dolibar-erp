@@ -1,0 +1,44 @@
+services:
+  db:
+    image: mariadb:10.6
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: dolibarr_test
+      MARIADB_USER: dolibarr_test
+      MARIADB_PASSWORD: ${DOLI_DB_PASSWORD:?Set DOLI_DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?Set MARIADB_ROOT_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+
+  app:
+    image: dolibarr/dolibarr:23.0.4-php8.2
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8091:80"
+    environment:
+      DOLI_VERSION: 23.0.3
+      DOLI_DB_HOST: db
+      DOLI_DB_NAME: dolibarr_test
+      DOLI_DB_USER: dolibarr_test
+      DOLI_DB_PASSWORD: ${DOLI_DB_PASSWORD:?Set DOLI_DB_PASSWORD}
+      DOLI_URL_ROOT: ${DOLI_URL_ROOT:?Set DOLI_URL_ROOT}
+      DOLI_ADMIN_LOGIN: admin
+      DOLI_ADMIN_PASSWORD: ${DOLI_ADMIN_PASSWORD:?Set DOLI_ADMIN_PASSWORD}
+      DOLI_INSTANCE_UNIQUE_ID: ${DOLI_INSTANCE_UNIQUE_ID:?Set DOLI_INSTANCE_UNIQUE_ID}
+      PHP_INI_DATE_TIMEZONE: Asia/Baghdad
+    volumes:
+      - ${DOLIBARR_CODE_DIR:?Set DOLIBARR_CODE_DIR}:/var/www/html
+      - ${DOLIBARR_CODE_DIR:?Set DOLIBARR_CODE_DIR}/custom:/var/www/html/custom
+      - documents:/var/www/documents
+
+volumes:
+  db_data:
+  documents:
