@@ -586,7 +586,14 @@ class ActionsUltimatepdf
 		}
 
 
-		if (GETPOST('add') && empty($this->cancel) && $user->admin) {
+		// LOCAL PATCH (2026-10-07): the design add/edit/update handlers below
+		// also ran on the product card, whose create form posts "add" and
+		// "label" too, so every product an admin created became a hidden PDF
+		// design (747 of them). Every page then loaded each one separately.
+		// Only handle design actions on this module's own pages.
+		$onDesignPage = strpos($_SERVER['PHP_SELF'], '/ultimatepdf/') !== false;
+
+		if ($onDesignPage && GETPOST('add') && empty($this->cancel) && $user->admin) {
 			$error = 0;
 
 			if (!$label) {
@@ -692,7 +699,7 @@ class ActionsUltimatepdf
 			}
 		}
 
-		if ($action == 'edit' && $user->admin) {
+		if ($onDesignPage && $action == 'edit' && $user->admin) {
 			$error = 0;
 
 			if ($this->dao->fetch($id) < 0) {
@@ -702,7 +709,7 @@ class ActionsUltimatepdf
 			}
 		}
 
-		if (GETPOST('update') && $id && $user->admin) {
+		if ($onDesignPage && GETPOST('update') && $id && $user->admin) {
 			$error = 0;
 
 			$ret = $this->dao->fetch($id);
