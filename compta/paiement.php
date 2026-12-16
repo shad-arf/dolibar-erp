@@ -377,6 +377,25 @@ if ($result >= 0) {
 		$formquestion[$i++] = array('type' => 'hidden', 'name' => 'type', 'value' => $facture->type);
 	}
 
+	// Default only the initial Account to credit dropdown. Submissions still require accountid.
+	if ($action === 'create' && $_SERVER['REQUEST_METHOD'] === 'GET' && !GETPOSTISSET('accountid')
+		&& isModEnabled('bank') && $facture->id > 0 && $facture->type != Facture::TYPE_CREDIT_NOTE) {
+		if ($facture->fk_account > 0) {
+			$accountid = (int) $facture->fk_account;
+		} else {
+			$sql = "SELECT rowid FROM ".MAIN_DB_PREFIX."bank_account";
+			$sql .= " WHERE entity = ".((int) $facture->entity)." AND clos = 0";
+			$sql .= " AND ref = 'Main_account' AND currency_code = 'USD'";
+			$resAccount = $db->query($sql);
+			if ($resAccount) {
+				if ($db->num_rows($resAccount) == 1) {
+					$accountid = (int) $db->fetch_object($resAccount)->rowid;
+				}
+				$db->free($resAccount);
+			}
+		}
+	}
+
 	// Invoice with Paypal transaction
 	// @TODO add hook here
 	if (isModEnabled('paypalplus') && getDolGlobalString('PAYPAL_ENABLE_TRANSACTION_MANAGEMENT') && !empty($facture->ref_ext)) {
