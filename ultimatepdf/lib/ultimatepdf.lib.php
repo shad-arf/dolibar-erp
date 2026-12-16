@@ -439,7 +439,7 @@ function pdf_element_build_address($outputlangs, $sourcecompany, $targetcompany 
 					}
 				}
 
-				if (empty($conf->global->$ultimateTvaintranotinaddress) && $conf->global->$ultimateTvaintranotinaddress == 0) {
+				if (empty($conf->global->$ultimateTvaintranotinaddress) && ($conf->global->$ultimateTvaintranotinaddress ?? 0) == 0) {
 					if ($targetcompany->tva_intra) {
 						$stringaddress .= ($stringaddress ? "\n<br>" : '') . $outputlangs->transnoentities("VATNumber") . ': ' . $outputlangs->convToOutputCharset($targetcompany->tva_intra);
 					}
