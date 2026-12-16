@@ -96,8 +96,8 @@ while ($tmpobj = $db->fetch_object($resWar)) {
 if ($count == 1 && (empty($fk_entrepot) || $fk_entrepot <= 0) && getDolGlobalString('MULTICOMPANY_PRODUCT_SHARING_ENABLED')) {
 	$fk_entrepot = $lastWarehouseID;
 }
-//If the warehouse is set to the default selected user
-if (!GETPOSTISSET('fk_warehouse') && (empty($fk_entrepot) || $fk_entrepot <= 0) && getDolGlobalString('MAIN_DEFAULT_WAREHOUSE_USER')) {
+// An explicit All warehouses selection (-1) must override the user default.
+if (!GETPOSTISSET('fk_entrepot') && (empty($fk_entrepot) || $fk_entrepot <= 0) && getDolGlobalString('MAIN_DEFAULT_WAREHOUSE_USER')) {
 	$fk_entrepot = $user->fk_warehouse;
 }
 
@@ -637,12 +637,12 @@ print '<br><br>';
 if ($usevirtualstock == 1) {
 	print $langs->trans("CurentSelectionMode") . ': ';
 	print '<span class="a-mesure">' . $langs->trans("UseVirtualStock") . '</span>';
-	print ' <a class="a-mesure-disabled" href="' . $_SERVER["PHP_SELF"] . '?mode=physical' . ($fk_supplier > 0 ? '&fk_supplier=' . $fk_supplier : '') . ($fk_entrepot > 0 ? '&fk_entrepot=' . $fk_entrepot : '') . '">' . $langs->trans("UsePhysicalStock") . '</a>';
+	print ' <a class="a-mesure-disabled" href="' . $_SERVER["PHP_SELF"] . '?mode=physical' . ($fk_supplier > 0 ? '&fk_supplier=' . $fk_supplier : '') . '&fk_entrepot=' . (int) $fk_entrepot . '">' . $langs->trans("UsePhysicalStock") . '</a>';
 	print '<br>';
 }
 if ($usevirtualstock == 0) {
 	print $langs->trans("CurentSelectionMode") . ': ';
-	print '<a class="a-mesure-disabled" href="' . $_SERVER["PHP_SELF"] . '?mode=virtual' . ($fk_supplier > 0 ? '&fk_supplier=' . $fk_supplier : '') . ($fk_entrepot > 0 ? '&fk_entrepot=' . $fk_entrepot : '') . '">' . $langs->trans("UseVirtualStock") . '</a>';
+	print '<a class="a-mesure-disabled" href="' . $_SERVER["PHP_SELF"] . '?mode=virtual' . ($fk_supplier > 0 ? '&fk_supplier=' . $fk_supplier : '') . '&fk_entrepot=' . (int) $fk_entrepot . '">' . $langs->trans("UseVirtualStock") . '</a>';
 	print ' <span class="a-mesure">' . $langs->trans("UsePhysicalStock") . '</span>';
 	print '<br>';
 }
@@ -662,7 +662,7 @@ if ($limit > 0 && $limit != $conf->liste_limit) {
 }
 if (getDolGlobalString('STOCK_ALLOW_ADD_LIMIT_STOCK_BY_WAREHOUSE')) {
 	print '<div class="inline-block valignmiddle" style="padding-right: 20px;">';
-	print $langs->trans('Warehouse') . ' ' . $formproduct->selectWarehouses((int) $fk_entrepot, 'fk_entrepot', '', 1);
+	print $langs->trans('Warehouse') . ' ' . $formproduct->selectWarehouses((int) $fk_entrepot, 'fk_entrepot', '', 1, 0, 0, $langs->trans('AllWarehouses'));
 	print '</div>';
 }
 print '<div class="inline-block valignmiddle" style="padding-right: 20px;">';
@@ -703,9 +703,6 @@ if ($search_ref || $search_label || $sall || $salert || $draftorder || GETPOST('
 	if ($fk_supplier > 0) {
 		$filters .= '&fk_supplier='.urlencode((string) ($fk_supplier));
 	}
-	if ($fk_entrepot > 0) {
-		$filters .= '&fk_entrepot='.urlencode((string) ($fk_entrepot));
-	}
 } else {
 	$filters = '&search_ref='.urlencode($search_ref).'&search_label='.urlencode($search_label);
 	$filters .= '&fourn_id='.urlencode((string) ($fourn_id));
@@ -716,10 +713,8 @@ if ($search_ref || $search_label || $sall || $salert || $draftorder || GETPOST('
 	if ($fk_supplier > 0) {
 		$filters .= '&fk_supplier='.urlencode((string) ($fk_supplier));
 	}
-	if ($fk_entrepot > 0) {
-		$filters .= '&fk_entrepot='.urlencode((string) ($fk_entrepot));
-	}
 }
+$filters .= '&fk_entrepot='.(int) $fk_entrepot;
 if ($limit > 0 && $limit != $conf->liste_limit) {
 	$filters .= '&limit=' . ((int) $limit);
 }
